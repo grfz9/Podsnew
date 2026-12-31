@@ -32,6 +32,14 @@ export function episodePath(e: Pick<Episode, 'podcastId' | 'id'>): string {
   return `/podcast/${e.podcastId}/episode/${e.id}`;
 }
 
+/**
+ * Lien à partager vers une sourate : une petite page (voir sharePages.ts) porte son titre dans l'aperçu
+ * WhatsApp, TikTok…, puis ouvre la récitation dans l'appli.
+ */
+export function surahShareUrl(surah: number, reciterId: number | string, moshafId?: number | string): string {
+  return `https://podsal.com/sourate/${surah}/?r=${reciterId}${moshafId ? `&m=${moshafId}` : ''}`;
+}
+
 export function absoluteUrl(path: string): string {
   return `${location.origin}${location.pathname}#${path}`;
 }

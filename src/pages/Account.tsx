@@ -9,7 +9,7 @@ import { useModeration } from '../store/moderation';
 import { isUsernameAvailable } from '../api/social';
 import { EmptyState, Tabs } from '../components/common';
 import { useAuth } from '../store/auth';
-import { backendHost, checkBackend, friendlyError, type BackendHealth } from '../lib/supabase';
+import { backendHost, checkBackend, EMAIL_ONLY, friendlyError, getAuthMethods, type BackendHealth } from '../lib/supabase';
 import { isStandalone } from '../lib/install';
 
 const USERNAME = /^[a-z0-9_]{3,24}$/;
@@ -105,6 +105,15 @@ function AuthForms() {
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const native = Capacitor.isNativePlatform();
+  // Google, Apple et téléphone apparaissent d'eux-mêmes dès qu'ils sont activés dans Supabase.
+  const [methods, setMethods] = useState(EMAIL_ONLY);
+  useEffect(() => {
+    let cancelled = false;
+    void getAuthMethods().then((m) => !cancelled && setMethods(m));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const run = async (fn: () => Promise<void>) => {
     setError(null);
@@ -178,15 +187,19 @@ function AuthForms() {
         playlists avec vos amis, proposer des podcasts islamiques, publier votre propre podcast et vous abonner à Podsal+.
       </p>
 
-      {!native && mode !== 'verify' && (
+      {!native && mode !== 'verify' && (methods.google || methods.apple) && (
         <>
           <div className="auth-providers">
-            <button type="button" className="btn btn--provider" disabled={busy} onClick={() => run(() => auth.signInWithProvider('google'))}>
-              <GoogleLogo /> Continuer avec Google
-            </button>
-            <button type="button" className="btn btn--provider btn--apple" disabled={busy} onClick={() => run(() => auth.signInWithProvider('apple'))}>
-              <AppleLogo /> Continuer avec Apple
-            </button>
+            {methods.google && (
+              <button type="button" className="btn btn--provider" disabled={busy} onClick={() => run(() => auth.signInWithProvider('google'))}>
+                <GoogleLogo /> Continuer avec Google
+              </button>
+            )}
+            {methods.apple && (
+              <button type="button" className="btn btn--provider btn--apple" disabled={busy} onClick={() => run(() => auth.signInWithProvider('apple'))}>
+                <AppleLogo /> Continuer avec Apple
+              </button>
+            )}
           </div>
           <div className="auth-separator">
             <span>ou</span>
@@ -194,7 +207,7 @@ function AuthForms() {
         </>
       )}
 
-      {mode !== 'verify' && mode !== 'reset' && (
+      {methods.phone && mode !== 'verify' && mode !== 'reset' && (
         <div className="segmented" role="radiogroup" aria-label="Identifiant">
           {(
             [
