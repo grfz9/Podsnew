@@ -13,7 +13,8 @@ function readSeen(): string | null {
     return null;
   }
 }
-function markSeen() {
+/** Les nouveautés actuelles sont connues : aussi appelée à la fin du tutoriel, pour ne pas enchaîner deux fenêtres. */
+export function markSeen() {
   try {
     localStorage.setItem(SEEN_KEY, CHANGELOG[0].id);
   } catch {

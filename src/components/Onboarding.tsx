@@ -4,6 +4,7 @@ import { useInstall } from '../lib/install';
 import { ALL_INTERESTS, useLibrary, type Interest } from '../store/library';
 import { Artwork } from './common';
 import { AppMark } from './Wordmark';
+import { markSeen } from './WhatsNew';
 
 /**
  * Présentation de Podsal à la première ouverture : quelques écrans courts et illustrés (glisser ou « Suivant »),
@@ -119,6 +120,7 @@ export function Onboarding({ onDone }: { onDone?: () => void }) {
   const drag = useRef<{ x: number; y: number } | null>(null);
 
   const finish = (chosen: Interest[] = interests) => {
+    if (!library.settings.onboarded) markSeen(); // nouveau venu : rien n'est « nouveau » pour lui
     library.setSettings({ onboarded: true, interests: chosen.length ? chosen : ALL_INTERESTS });
     onDone?.();
   };

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { QuranTabs } from '../components/QuranTabs';
-import { BookOpen, ChevronLeft, Info, ChevronRight, ListPlus, Pause, Play, Repeat, Search, Star } from 'lucide-react';
+import { BookOpen, ChevronLeft, Info, ChevronRight, ListPlus, Pause, Play, Repeat, Search, Share2, Star } from 'lucide-react';
 import {
   ayahAt,
   BASMALA,
@@ -19,13 +19,13 @@ import {
 } from '../api/quran';
 import { getSurah } from '../data/surahs';
 import { knownReciterRank, reciterMatches } from '../data/reciters';
-import { Artwork, EmptyState, ErrorState, NowPlaying, Spinner, Tabs } from '../components/common';
+import { Artwork, EmptyState, ErrorState, NowPlaying, shareLink, Spinner, Tabs } from '../components/common';
 import { DownloadButton } from '../components/EpisodeRow';
 import { usePlaylistDialog } from '../components/Playlists';
 import { useLibrary } from '../store/library';
 import { usePlayer, usePlayerTime } from '../store/player';
 import { isQuranId } from '../lib/policy';
-import { episodePath } from '../lib/paths';
+import { episodePath, surahShareUrl } from '../lib/paths';
 import { useAsync, useDebounced } from '../utils/hooks';
 import { formatTime } from '../utils/format';
 
@@ -330,6 +330,7 @@ export function SurahPage() {
   const playing = isCurrent && player.isPlaying;
   const currentAyah = isCurrent && timings.data ? ayahAt(timings.data, time) : null;
 
+  const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [times, setTimes] = useState(1);
   // « Répéter » depuis la lecture (mémorisation) : versets choisis dans l'adresse (?de=…&a=…).
   const askedFrom = Math.min(s.ayahs, Math.max(1, Number(params.get('de')) || 1));
@@ -417,6 +418,19 @@ export function SurahPage() {
             <button className="icon-btn" onClick={() => openPlaylist(episode)} aria-label="Ajouter à une playlist" title="Ajouter à une playlist">
               <ListPlus size={20} />
             </button>
+            <button
+              className="icon-btn"
+              onClick={() => void shareLink(`${s.name} — ${reciter.name}`, surahShareUrl(surahNumber, reciter.id, moshaf.id)).then(setShareNotice)}
+              aria-label="Partager la sourate"
+              title="Partager"
+            >
+              <Share2 size={20} />
+            </button>
+            {shareNotice && (
+              <span className="small muted" role="status">
+                {shareNotice}
+              </span>
+            )}
           </div>
         ) : (
           <p className="error-text small">Cette sourate n'est pas disponible dans cette récitation.</p>

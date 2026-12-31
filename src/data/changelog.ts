@@ -12,6 +12,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: '2026-12-31',
+    date: '31 décembre 2026',
+    title: 'Partagez une sourate',
+    items: [
+      'Coran : un bouton Partager sur la page de chaque sourate, avec son nom dans l’aperçu du lien.',
+      'Un lien vers une sourate l’ouvre directement, sans passer par la présentation de l’appli.',
+      'Récitateurs connus : Yasser Al-Dossari, Maher Al-Muaiqly, Saoud Al-Shuraim et d’autres sont maintenant mis en avant.',
+    ],
+  },
+  {
     id: '2026-11-13b',
     date: '13 novembre 2026',
     title: 'Une appli plus simple, inspirée de Spotify',

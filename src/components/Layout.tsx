@@ -422,7 +422,8 @@ export function Layout() {
         <BottomNav />
 
         {expanded && <FullPlayer onClose={closePlayer} />}
-        {(tour || !settings.onboarded) && <Onboarding onDone={() => setTour(false)} />}
+        {/* Lien direct (une sourate depuis TikTok, par exemple) : le contenu d'abord, le tutoriel à la première visite de l'accueil. */}
+        {(tour || (!settings.onboarded && location.pathname === '/')) && <Onboarding onDone={() => setTour(false)} />}
         {!tour && <WhatsNew />}
         <CommandPalette />
         <ShortcutsHelp />

@@ -62,6 +62,27 @@ export async function checkBackend(timeoutMs = 8000): Promise<BackendHealth> {
   }
 }
 
+export interface AuthMethods {
+  google: boolean;
+  apple: boolean;
+  phone: boolean;
+}
+
+export const EMAIL_ONLY: AuthMethods = { google: false, apple: false, phone: false };
+
+/** Méthodes de connexion activées sur le serveur : on ne propose que celles qui marchent (l'e-mail l'est toujours). */
+export async function getAuthMethods(): Promise<AuthMethods> {
+  if (!url || !key) return EMAIL_ONLY;
+  try {
+    const res = await fetch(`${url.replace(/\/$/, '')}/auth/v1/settings`, { headers: { apikey: key } });
+    if (!res.ok) return EMAIL_ONLY;
+    const { external } = (await res.json()) as { external?: Partial<AuthMethods> };
+    return { google: external?.google === true, apple: external?.apple === true, phone: external?.phone === true };
+  } catch {
+    return EMAIL_ONLY;
+  }
+}
+
 export function requireBackend(): SupabaseClient {
   if (!supabase) throw new Error("Les comptes ne sont pas activés sur cette installation de Podsal.");
   return supabase;

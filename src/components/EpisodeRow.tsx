@@ -9,11 +9,14 @@ import { formatDuration, formatReleaseDate, stripHtml } from '../utils/format';
 import { progressRatio, remainingSeconds } from '../utils/progress';
 import { Artwork, Menu, NowPlaying, shareLink, type MenuItem } from './common';
 import { usePlaylistDialog } from './Playlists';
-import { absoluteUrl, episodePath, podcastPath } from '../lib/paths';
+import { absoluteUrl, episodePath, podcastPath, surahShareUrl } from '../lib/paths';
+import { isQuranId, QURAN_PREFIX } from '../lib/policy';
 
 export { episodePath };
 
 export function episodeUrl(e: Pick<Episode, 'podcastId' | 'id'>): string {
+  const surah = isQuranId(e.podcastId) && e.id.match(/^q-(\d+)-(\d+)$/);
+  if (surah) return surahShareUrl(Number(surah[2]), e.podcastId.slice(QURAN_PREFIX.length), surah[1]);
   return absoluteUrl(episodePath(e));
 }
 
