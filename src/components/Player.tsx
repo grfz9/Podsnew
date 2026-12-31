@@ -225,10 +225,10 @@ export function PlayerBar({ onExpand }: { onExpand: () => void }) {
   const player = usePlayer();
   const { time, duration } = usePlayerTime();
   const navigate = useNavigate();
+  const swipeUp = useRef<number | null>(null);
   const ep = player.current;
   if (!ep) return null;
 
-  const swipeUp = useRef<number | null>(null);
   return (
     <footer className="player-bar">
       {/* Fine barre de progression (mobile) */}
